@@ -10,23 +10,24 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: CERT-Polska/lint-python-action@v1
+      - uses: CERT-Polska/lint-python-action@v2
         with:
           source: karton/
+          python-version: '3.13'
   unittest:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        minor: [9, 10, 11]
+        minor: [12, 13]
         libmagic: [FILE5_40, FILE5_41, FILE5_42]
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-python@v1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: 3.${{ matrix.minor }}
       - name: Cache libmagic.so
         id: cache-libmagic
-        uses: actions/cache@v2
+        uses: actions/cache@v3
         with:
           path: tests/libmagic
           key: libmagic-${{ matrix.libmagic }}
@@ -42,7 +43,7 @@ jobs:
           mkdir ../tests/libmagic
           cp src/.libs/libmagic.so.1.0.0 ../tests/libmagic/libmagic.so
           cp magic/magic.mgc ../tests/libmagic/magic.mgc
-      - run: pip install -r requirements.txt pytest==6.2.5
+      - run: pip install -r requirements.txt pytest==9.2.0
       - run: pytest
         env:
           LIBMAGIC_PRELOAD: ${{ matrix.libmagic }}
